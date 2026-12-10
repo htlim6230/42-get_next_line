@@ -15,22 +15,47 @@
 
 char	*get_next_line(int fd)
 {
+	int i = 0;
+	size_t count = count_words(fd)
 	char	buf[BUFFER_SIZE + 1];
 	if (fd == -1)
 		return (NULL);
+	while (fd[i] != '\n')
+	{
+		read(fd, buf, )
+	}
 	read(fd, buf, BUFFER_SIZE);
 }
 
-ssize_t	read(int fd, void *buf, size_t count)
+ssize_t	read(int fd, void *buf, size_t count) // only check if read is successful
 {
+	//int prev_char;
+	//prev_char = 0;
+	//static char *stash;
 	if (fd == -1)
 		return (-1);
-	else
-		while (fd)
+	else if (fd < 0)
+	{
+		write(1, "Error: Read fail", 16);
+		return 1;
+	}
+		else if ( fd == 0)
+	{
+		fd[count + 1] == "\0";
+		return ;
+	}
 }
 
 int	main(void)
 {
-	int	fd;
+	FILE *fp;
 
-	get_next_line(0);
+	fp = open("example.txt", "r") // r to readn
+	if (fp == NULL)
+		write (1, "Error opening file.\n", 20);
+		return 1;
+
+	get_next_line(fp);
+	close(fp)
+	return 0;
+}
