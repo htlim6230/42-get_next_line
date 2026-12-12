@@ -12,6 +12,10 @@
 
 #include "get_next_line.h"
 
+char	*get_next_line(int fd);
+char	*read_and_store(int fd, char *stash);
+char	*extract_line(char *stash);
+char	*extract_remaining(char *stash);
 
 char	*get_next_line(int fd)
 {
