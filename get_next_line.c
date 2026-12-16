@@ -12,54 +12,144 @@
 
 #include "get_next_line.h"
 
-char	*get_next_line(int fd);
-char	*read_and_store(int fd, char *stash);
-char	*extract_line(char *stash);
-char	*extract_remaining(char *stash);
+char	*extract_line(char *stash)
+{
+	int		i;
+	int		newline_len;
+	char	*first_newline;
+
+	i = 0;
+	if (stash == NULL || stash[i] == '\0')
+		return (NULL);
+	newline_len = find_newline(stash) + 2; 
+	first_newline = (char *)malloc(sizeof(char) * newline_len);
+	if (!first_newline)
+		return (NULL);
+	while ((newline_len - 1) > i)
+	{
+		first_newline[i] = stash[i];
+		i++;
+	}
+	first_newline[newline_len - 1] = '\0';
+	return (first_newline);
+}
+
+char	*extract_remaining(char *stash)
+{
+	int		i;
+	int		newline_len;
+	int		stash_len;
+	char	*remaining;
+
+	if (stash == NULL || stash[0] == '\0')
+		return (NULL);
+	newline_len = find_newline(stash);
+	if (newline_len == (int)ft_strlen(stash))
+		return (NULL);
+	stash_len = ft_strlen(stash) - (newline_len + 1);
+	remaining = malloc(sizeof(char) * (stash_len + 1));
+	if (!remaining)
+		return (NULL);
+	i = 0;
+	while (i < stash_len)
+	{
+		remaining[i] = stash[newline_len + 1 + i];
+		i++;
+	}
+	remaining[stash_len] = '\0';
+	return (remaining);
+}
+
+char	*free_stash(char *buffer, char **stash)
+{
+	if (stash)
+	{
+		free(*stash);
+		*stash = NULL;
+		free(buffer);
+	}
+	return (NULL);
+}
+
+char	*read_to_stash(int fd, char **stash)
+{
+	char	*buf;
+	char	*temp;
+	int	bytes_read;
+
+	buf = malloc(sizeof(char) * (BUFFER_SIZE + 1));
+	if (!buf)
+		return (NULL);
+	bytes_read = 1;
+	while (!ft_strchr(stash, '\n') && bytes_read > 0)
+	{
+		bytes_read = read(fd, buf, BUFFER_SIZE);
+		if (bytes_read == -1)
+			return (free_stash(buf, &stash));
+		if (bytes_read == 0)
+			break ;
+		buf[bytes_read] = '\0';
+		temp = ft_strjoin(stash, buf);
+	}
+	free(buf);
+	return (temp);
+}
 
 char	*get_next_line(int fd)
 {
-	int i = 0;
-	size_t count = count_words(fd)
-	char	buf[BUFFER_SIZE + 1];
-	if (fd == -1)
+	char		*buffer;
+	char		*line;
+	char		*temp;
+	static char	*stash;
+	int			bytes_read;
+
+	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	while (fd[i] != '\n')
-	{
-		read(fd, buf, )
-	}
-	read(fd, buf, BUFFER_SIZE);
+	buffer = malloc(sizeof(char) * (BUFFER_SIZE + 1));
+	if (!buffer)
+		return (NULL);
+	bytes_read = 1;
+	temp = read_to_stash(fd, &stash);
+	if (!temp)
+		return (free_stash(buffer, &stash));
+	free(stash);
+	stash = temp;
+	free(buffer);
+	line = extract_line(stash);
+	temp = extract_remaining(stash);
+	return (line);
 }
 
-ssize_t	read(int fd, void *buf, size_t count) // only check if read is successful
+char	*get_next_line(int fd)
 {
-	//int prev_char;
-	//prev_char = 0;
-	//static char *stash;
-	if (fd == -1)
-		return (-1);
-	else if (fd < 0)
+	char		*buffer;
+	char		*line;
+	char		*temp;
+	static char	*stash;
+	int			bytes_read;
+
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	buffer = malloc(sizeof(char) * (BUFFER_SIZE + 1));
+	if (!buffer)
+		return (NULL);
+	bytes_read = 1;
+	while (!ft_strchr(stash, '\n') && bytes_read > 0)
 	{
-		write(1, "Error: Read fail", 16);
-		return 1;
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read == -1)
+			return (free_stash(buffer, &stash));
+		if (bytes_read == 0)
+			break ;
+		buffer[bytes_read] = '\0';
+		temp = ft_strjoin(stash, buffer);
+		if (!temp)
+			return (free_stash(buffer, &stash));
+		free(stash);
+		stash = temp;
 	}
-		else if ( fd == 0)
-	{
-		fd[count + 1] == "\0";
-		return ;
-	}
-}
-
-int	main(void)
-{
-	FILE *fp;
-
-	fp = open("example.txt", "r") // r to readn
-	if (fp == NULL)
-		write (1, "Error opening file.\n", 20);
-		return 1;
-
-	get_next_line(fp);
-	close(fp)
-	return 0;
+	free(buffer);
+	line = extract_line(stash);
+	temp = extract_remaining(stash);
+	return (line);
 }
