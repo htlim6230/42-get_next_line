@@ -12,7 +12,7 @@
 
 #include "get_next_line.h"
 
-int ft_strlen(const char *s)
+int	ft_strlen(const char *s)
 {
 	int	i;
 
@@ -40,9 +40,9 @@ int	find_newline(char *str)
 	return (-1);
 }
 
-char *ft_strchr(const char *str, int c)
+char	*ft_strchr(const char *str, int c)
 {
-	int i;
+	int				i;
 	unsigned char	ch;
 
 	i = 0;
@@ -60,65 +60,57 @@ char *ft_strchr(const char *str, int c)
 	return (NULL);
 }
 
-char	*ft_strjoin(char const *s1, char const *s2)
+char	*ft_substr(char const *s, unsigned int start, size_t len)
 {
-	char *joined;
-	int i;
-
-	i = 0;
-	if (!s2)
-		return (NULL);
-	if (!s1)
-		s1 = "";
-	joined = (char *)malloc(sizeof (char) * (ft_strlen(s1) + ft_strlen(s2) + 1));
-	if (!joined)
-		return (NULL);
-	while (ft_strlen(s1) > i)
-	{
-		joined[i] = s1[i];
-		i++;
-	}
-	while (ft_strlen(s2) > i)
-	{
-		joined[i] = s2[i];
-		i++;
-	}
-	joined[ft_strlen(s1) + ft_strlen(s2)]= '\0';
-	return (joined);
-}
-
-char *ft_substr(char const *s, unsigned int start, size_t len)
-{
-	size_t slen;
-	char *ptr;
+	size_t	slen;
+	size_t	i;
+	char	*ptr;
 
 	if (!s)
 		return (NULL);
-	slen = ft_strlen(s);
-	if (start >= slen)
-	{
-		ptr = malloc(sizeof(char) * 1);
-		if (!ptr)
-			return (NULL);
-		ptr[0] = '\0';
-		return (ptr);
-	}
-	if (len > (slen - start))
-		len = slen - start;
-	ptr = (char *)malloc(len + 1);
+	slen = (size_t)ft_strlen(s);
+	if ((size_t)start >= slen)
+		len = 0;
+	else if (len > slen - (size_t)start)
+		len = slen - (size_t)start;
+	ptr = malloc(len + 1);
 	if (!ptr)
 		return (NULL);
-	ft_memcpy(ptr, s + start, len);
-	ptr[len] = '\0';	
+	i = 0;
+	while (i < len && s[start + i] != '\0')
+	{
+		ptr[i] = s[start + i];
+		i++;
+	}
+	ptr[i] = '\0';
 	return (ptr);
 }
 
+int	read_to_stash(int fd, t_stash *stash, char *buffer)
+{
+	int	bytes_read;
+	int	i;
 
-
-• ft_strjoin_free: Unlike standard libft's ft_strjoin, your helper must handle stash == NULL (on the very first call) and free the old stash before returning the newly allocated combined string, otherwise every read iteration will leak memory.
-• BUFFER_SIZE edge cases: Make sure to test with BUFFER_SIZE=1, BUFFER_SIZE=42, and huge values like BUFFER_SIZE=10000000 (which is why buf should be allocated with malloc instead of a stack array char buf[BUFFER_SIZE + 1], avoiding stack overflow).
-
-
-• Why static fits: A static variable is initialized once and stays alive for the whole program, so whatever leftover bytes you save in stash are still there the next time the function runs.
-• Scope stays local: Declaring static char *stash; inside a function keeps its name hidden inside that function while preserving its contents across calls.
-• Heap vs. static pointer: Even when stash itself is a static pointer, any memory you malloc for it lives on the heap until you free or update it.
+	if (ft_strchr(stash->data, '\n'))
+		return (1);
+	while (1)
+	{
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read < 0)
+			return (0);
+		if (bytes_read == 0)
+			return (1);
+		buffer[bytes_read] = '\0';
+		if (!resize_stash(stash, stash->len + bytes_read + 1))
+			return (0);
+		i = 0;
+		while (i <= bytes_read)
+		{
+			stash->data[stash->len + i] = buffer[i];
+			i++;
+		}
+		stash->len += bytes_read;
+		if (ft_strchr(buffer, '\n'))
+			return (1);
+	}
+}
