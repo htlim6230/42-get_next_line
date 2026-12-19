@@ -54,29 +54,33 @@ char	*free_stash(char *buffer, t_stash *stash)
 	return (NULL);
 }
 
-int	resize_stash(t_stash *stash, size_t needed)
+int	read_to_stash(int fd, t_stash *stash, char *buffer)
 {
-	char	*new_data;
-	size_t	new_capacity;
+	int	bytes_read;
+	int	i;
 
-	if (needed <= stash->capacity)
+	if (ft_strchr(stash->data, '\n'))
 		return (1);
-	new_capacity = stash->capacity;
-	if (new_capacity == 0)
-		new_capacity = 1;
-	while (new_capacity < needed)
-		new_capacity *= 2;
-	new_data = malloc(new_capacity);
-	if (!new_data)
-		return (0);
-	if (stash->data)
-		ft_memcpy(new_data, stash->data, stash->len + 1);
-	else
-		new_data[0] = '\0';
-	free(stash->data);
-	stash->data = new_data;
-	stash->capacity = new_capacity;
-	return (1);
+	while (1)
+	{
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read < 0)
+			return (0);
+		if (bytes_read == 0)
+			return (1);
+		buffer[bytes_read] = '\0';
+		if (!resize_stash(stash, stash->len + bytes_read + 1))
+			return (0);
+		i = 0;
+		while (i <= bytes_read)
+		{
+			stash->data[stash->len + i] = buffer[i];
+			i++;
+		}
+		stash->len += bytes_read;
+		if (ft_strchr(buffer, '\n'))
+			return (1);
+	}
 }
 
 char	*get_next_line(int fd)

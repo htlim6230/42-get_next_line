@@ -24,22 +24,6 @@ int	ft_strlen(const char *s)
 	return (i);
 }
 
-// int	find_newline(char *str)
-// {
-// 	int	i;
-
-// 	i = 0;
-// 	if (str[i] == '\0')
-// 		return (i);
-// 	while (str[i] != '\0')
-// 	{
-// 		if (str[i] == '\n')
-// 			return (i);
-// 		i++;
-// 	}
-// 	return (-1);
-// }
-
 void	*ft_memcpy(void *dest, const void *src, size_t n)
 {
 	size_t			i;
@@ -107,31 +91,27 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 	return (ptr);
 }
 
-int	read_to_stash(int fd, t_stash *stash, char *buffer)
+int	resize_stash(t_stash *stash, size_t needed)
 {
-	int	bytes_read;
-	int	i;
+	char	*new_data;
+	size_t	new_capacity;
 
-	if (ft_strchr(stash->data, '\n'))
+	if (needed <= stash->capacity)
 		return (1);
-	while (1)
-	{
-		bytes_read = read(fd, buffer, BUFFER_SIZE);
-		if (bytes_read < 0)
-			return (0);
-		if (bytes_read == 0)
-			return (1);
-		buffer[bytes_read] = '\0';
-		if (!resize_stash(stash, stash->len + bytes_read + 1))
-			return (0);
-		i = 0;
-		while (i <= bytes_read)
-		{
-			stash->data[stash->len + i] = buffer[i];
-			i++;
-		}
-		stash->len += bytes_read;
-		if (ft_strchr(buffer, '\n'))
-			return (1);
-	}
+	new_capacity = stash->capacity;
+	if (new_capacity == 0)
+		new_capacity = 1;
+	while (new_capacity < needed)
+		new_capacity *= 2;
+	new_data = malloc(new_capacity);
+	if (!new_data)
+		return (0);
+	if (stash->data)
+		ft_memcpy(new_data, stash->data, stash->len + 1);
+	else
+		new_data[0] = '\0';
+	free(stash->data);
+	stash->data = new_data;
+	stash->capacity = new_capacity;
+	return (1);
 }

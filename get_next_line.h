@@ -28,7 +28,8 @@ typedef struct s_stash
 }	t_stash;
 
 int		ft_strlen(const char *s);
-int		find_newline(char *str);
+// int		find_newline(char *str);
+void	*ft_memcpy(void *dest, const void *src, size_t n);
 char	*ft_strchr(const char *str, int c);
 char	*ft_substr(char const *s, unsigned int start, size_t len);
 int		read_to_stash(int fd, t_stash *stash, char *buffer);

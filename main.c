@@ -1,13 +1,30 @@
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include "get_next_line.h"
+
 int	main(void)
 {
-	FILE *fp;
+	int		fd;
+	char	*line;
+	int		line_num;
 
-	fp = open("example.txt", "r") // r to readn
-	if (fp == NULL)
-		write (1, "Error opening file.\n", 20);
-		return 1;
-
-	get_next_line(fp);
-	close(fp)
-	return 0;
+	fd = open("example.txt", O_RDONLY);
+	if (fd < 0)
+	{
+		perror("Error opening file");
+		return (1);
+	}
+	line_num = 1;
+	while ((line = get_next_line(fd)) != NULL)
+	{
+		printf("[%d] %s", line_num, line);
+		if (line[0] == '\0' || line[ft_strlen(line) - 1] != '\n')
+			printf("\n");
+		free(line);
+		line_num++;
+	}
+	close(fd);
+	return (0);
 }
