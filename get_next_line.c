@@ -14,30 +14,32 @@
 
 char	*extract_line(char *stash)
 {
+	char	*newline;
 	int		newline_len;
 
 	if (!stash || !*stash)
 		return (NULL);
-	newline_len = find_newline(stash);
-	if (newline_len == -1)
+	newline = ft_strchr(stash, '\n');
+	if (!newline)
 		newline_len = ft_strlen(stash);
 	else
-		newline_len++;
+		newline_len = newline - stash + 1;
 	return (ft_substr(stash, 0, newline_len));
 }
 
 char	*extract_remaining(char *stash)
 {
+	char	*newline;
 	int		newline_len;
 	int		start;
 
 	if (!stash || !*stash)
 		return (NULL);
-	start = find_newline(stash);
-	if (start == -1)
+	newline = ft_strchr(stash, '\n');
+	if (!newline)
 		start = ft_strlen(stash);
 	else
-		start++;
+		start = newline - stash + 1;
 	newline_len = ft_strlen(stash) - start;
 	return (ft_substr(stash, start, newline_len));
 }
@@ -56,7 +58,6 @@ int	resize_stash(t_stash *stash, size_t needed)
 {
 	char	*new_data;
 	size_t	new_capacity;
-	size_t	i;
 
 	if (needed <= stash->capacity)
 		return (1);
@@ -68,13 +69,8 @@ int	resize_stash(t_stash *stash, size_t needed)
 	new_data = malloc(new_capacity);
 	if (!new_data)
 		return (0);
-	i = 0;
 	if (stash->data)
-		while (i <= stash->len)
-		{
-			new_data[i] = stash->data[i];
-			i++;
-		}
+		ft_memcpy(new_data, stash->data, stash->len + 1);
 	else
 		new_data[0] = '\0';
 	free(stash->data);

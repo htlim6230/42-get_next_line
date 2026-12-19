@@ -24,20 +24,41 @@ int	ft_strlen(const char *s)
 	return (i);
 }
 
-int	find_newline(char *str)
+// int	find_newline(char *str)
+// {
+// 	int	i;
+
+// 	i = 0;
+// 	if (str[i] == '\0')
+// 		return (i);
+// 	while (str[i] != '\0')
+// 	{
+// 		if (str[i] == '\n')
+// 			return (i);
+// 		i++;
+// 	}
+// 	return (-1);
+// }
+
+void	*ft_memcpy(void *dest, const void *src, size_t n)
 {
-	int	i;
+	size_t			i;
+	unsigned char	*ptr1;
+	unsigned char	*ptr2;
 
 	i = 0;
-	if (str[i] == '\0')
-		return (i);
-	while (str[i] != '\0')
+	if (dest == NULL && src == NULL)
 	{
-		if (str[i] == '\n')
-			return (i);
+		return (NULL);
+	}
+	ptr1 = (unsigned char *)dest;
+	ptr2 = (unsigned char *)src;
+	while (n > i)
+	{
+		ptr1[i] = ptr2[i];
 		i++;
 	}
-	return (-1);
+	return (dest);
 }
 
 char	*ft_strchr(const char *str, int c)
